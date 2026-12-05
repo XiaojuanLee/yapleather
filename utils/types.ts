@@ -6,8 +6,7 @@ export type actionFunction = (
 export type WorkshopCardProps = {
   image: string;
   id: string;
-  workshopName: string;
-  difficulty: string;
+  productName: string;
   price: number;
 };
 

@@ -16,7 +16,11 @@ function CategoriesList({
             return (
               <Link
                 key={item.label}
-                href={item.label === 'All' ? '/' : `/?category=${item.label}`}
+                href={
+                item.label === 'All'
+                  ? '/allproducts'
+                  : `/allproducts?category=${item.label}`
+}
               >
                 <article
                   className={`p-3 flex flex-col items-center cursor-pointer duration-300 hover:text-primary w-[100px] ${

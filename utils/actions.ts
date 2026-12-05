@@ -87,15 +87,15 @@ export const createWorkshopAction = async (
     
     await db.workshops.create({
       data: { 
-        workshopName: workshopName,
+        productName: workshopName,
         price: price,
-        difficulty: difficulty,
         size:size,
         sort:sort,
-        ticket:ticket,
+        stock:ticket,
         description: description,
         image: JSON.stringify(imagePaths), 
         category:category,
+        isActive: true,
       },
     });
 
@@ -113,7 +113,7 @@ export const fetchWorkshops = async () => {
     
     select: {
       id: true,
-      workshopName: true,
+      productName: true,
       difficulty: true,
       price: true,
       sort: true,
@@ -132,7 +132,7 @@ export const fetchWorkshops = async () => {
 export const fetchBookings = async () => {
   const bookings = await db.booking.findMany({
     include: {
-      Workshops: {
+      workshop: {
         select: {
           workshopName: true,
         },
@@ -188,8 +188,7 @@ export const fetchClasses = async ({
     
     select: {
       id: true,
-      workshopName: true,
-      difficulty: true,
+      productName: true,
       price: true,
       image: true,
     },
@@ -251,18 +250,18 @@ export const createBookingAction = async (
         }
     
         // Step 2: If no conflict, create the booking
-    await db.booking.create({
-      data: {
-        workshopId,
-        numberOfPeople,
-        fullName,
-        email,
-        phone,
-        scheduledDate: scheduledDateTime,
-        orderTotal: 0,
-        paymentStatus: false, // Initial payment status
-      },
-    });
+    // await db.booking.create({
+    //   data: {
+    //     workshopId,
+    //     numberOfPeople,
+    //     fullName,
+    //     email,
+    //     phone,
+    //     orderTotal: 0,
+    //     paymentStatus: 'UNPAID', // Initial payment status
+        
+    //   },
+    // });
 
         // Step 3: Return success message
         // return { message: 'Your booking has been successfully created.' };
@@ -406,3 +405,79 @@ export const updateWorkshopImageAction = async (
     return renderError(error);
   }
 };
+
+
+
+export const fetchAllWorkshops = async () => {
+  const now = new Date();
+
+  const workshops = await db.workshop.findMany({
+    where: {
+      isActive: true,
+      sessions: {
+        some: {
+        isActive: true,
+        scheduledDate: {
+          gte: now,
+        },
+      },
+      },
+    },
+
+    select: {
+      id: true,
+      workshopName: true,
+      price: true,
+      difficulty: true,
+      image: true,
+      description: true,
+      size: true,
+      category: true,
+      sort: true,
+
+      sessions: {
+        where: {
+          isActive: true,
+          scheduledDate: {
+            gte: now,
+          },
+        },
+
+        orderBy: {
+          scheduledDate: "asc",
+        },
+
+        select: {
+        id: true,
+        scheduledDate: true,
+        capacity: true,
+        bookedSeats: true,
+        isActive: true,
+
+        venueName: true,
+        addressLine1: true,
+        addressLine2: true,
+        city: true,
+        province: true,
+        postalCode: true,
+        country: true,
+      },
+      },
+    },
+
+    orderBy: {
+      sort: "asc",
+    },
+  });
+
+  // Remove sessions that are already fully booked.
+  return workshops
+    .map((workshop) => ({
+      ...workshop,
+      sessions: workshop.sessions.filter(
+        (session) => session.bookedSeats < session.capacity
+      ),
+    }))
+    .filter((workshop) => workshop.sessions.length > 0);
+};
+

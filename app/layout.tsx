@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import {Inter} from "next/font/google";
-import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
-
+import "./globals.css";
 import { Analytics } from '@vercel/analytics/next';
-
-
+import { CartProvider } from "@/components/cart/CartProvider";
 import Footer from "@/components/home/Footer";
 import Providers from "./providers";
 
@@ -29,15 +27,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-          <Providers>
+        <Providers>
+          <CartProvider>
             <Navbar />
+
             <main>{children}</main>
-          </Providers>
+
+            <Footer />
+          </CartProvider>
+        </Providers>
 
         <Analytics />
-
-        <Footer></Footer>
-
       </body>
     </html>
   );
