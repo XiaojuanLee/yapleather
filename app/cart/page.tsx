@@ -11,7 +11,6 @@ export default function CartPage() {
     removeFromCart,
     updateQuantity,
     cartTotal,
-    cartCount,
   } = useCart();
 
   return (
