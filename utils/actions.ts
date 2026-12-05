@@ -62,13 +62,12 @@ export const createWorkshopAction = async (
     const workshopName = formData.get('workshopName')?.toString() || '';
     const priceString = formData.get('price')?.toString() || '0';
     const price = parseFloat(priceString);
-    const difficulty = formData.get('difficulty')?.toString() || '';
     const size = formData.get('size')?.toString() || '0';
     const sortString = formData.get('sort')?.toString() || '0';
     const sort = parseInt(sortString);
     const description = formData.get('description')?.toString() || '';
-    const ticketString = formData.get('ticket')?.toString() || '0';
-    const ticket = parseInt(ticketString);
+    const stockString = formData.get('stock')?.toString() || '0';
+    const stock = parseInt(stockString);
     const category = formData.get('category')?.toString() || '0';
 
     const images = formData.getAll('images');
@@ -82,7 +81,7 @@ export const createWorkshopAction = async (
       }
     }
     
-    console.log({ workshopName, price, difficulty, description, imagePaths });
+    console.log({ workshopName, price, description, imagePaths });
 
     
     await db.workshops.create({
@@ -91,7 +90,7 @@ export const createWorkshopAction = async (
         price: price,
         size:size,
         sort:sort,
-        stock:ticket,
+        stock:stock,
         description: description,
         image: JSON.stringify(imagePaths), 
         category:category,
@@ -114,10 +113,9 @@ export const fetchWorkshops = async () => {
     select: {
       id: true,
       productName: true,
-      difficulty: true,
       price: true,
       sort: true,
-      ticket: true,
+      stock: true,
       category:true,
     },
     orderBy: {
@@ -287,13 +285,12 @@ export const updateWorkshopAction = async (
     const workshopName = formData.get('workshopName')?.toString() || '';
     const priceString = formData.get('price')?.toString() || '0';
     const price = parseFloat(priceString);
-    const difficulty = formData.get('difficulty')?.toString() || '';
     const size = formData.get('size')?.toString() || '0';
     const sortString = formData.get('sort')?.toString() || '0';
     const sort = parseInt(sortString);
     const description = formData.get('description')?.toString() || '';
-    const ticketString = formData.get('ticket')?.toString() || '0';
-    const ticket = parseInt(ticketString);
+    const stockString = formData.get('stock')?.toString() || '0';
+    const stock = parseInt(stockString);
     const category = formData.get('category')?.toString() || '0';
 
 
@@ -302,12 +299,11 @@ export const updateWorkshopAction = async (
         id: workshopId,
       },
       data: {
-        workshopName: workshopName,
+        productName: workshopName,
         price: price,
-        difficulty: difficulty,
         size:size,
         sort:sort,
-        ticket:ticket,
+        stock:stock,
         category:category,
         description: description,
       },
