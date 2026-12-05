@@ -208,70 +208,70 @@ export const fetchWorkshopDetails = async (id: string) => {
 
 
 
-export const createBookingAction = async (
-  prevState: any,
-  formData: FormData
-): Promise<{ message: string }> => {
+// export const createBookingAction = async (
+//   prevState: any,
+//   formData: FormData
+// ): Promise<{ message: string }> => {
 
 
-  try {
-    const workshopId = formData.get('workshopId')?.toString() || '';
-    const numberOfPeople = parseInt(formData.get('numberOfPeople')?.toString() || '1', 10);
-    const fullName = formData.get('fullName')?.toString() || '';
-    const email = formData.get('email')?.toString() || '';
-    const phone = formData.get('phone')?.toString() || '';
+//   try {
+//     const workshopId = formData.get('workshopId')?.toString() || '';
+//     const numberOfPeople = parseInt(formData.get('numberOfPeople')?.toString() || '1', 10);
+//     const fullName = formData.get('fullName')?.toString() || '';
+//     const email = formData.get('email')?.toString() || '';
+//     const phone = formData.get('phone')?.toString() || '';
 
-    // Get the date and time from the form data
-    const scheduledDate = formData.get("scheduledDate")?.toString() || "";
-    const scheduledTime = formData.get("scheduledTime")?.toString() || "";
+//     // Get the date and time from the form data
+//     const scheduledDate = formData.get("scheduledDate")?.toString() || "";
+//     const scheduledTime = formData.get("scheduledTime")?.toString() || "";
     
-    // Combine date and time into a DateTime object
-    const scheduledDateTime = new Date(`${scheduledDate}T${scheduledTime}`);
+//     // Combine date and time into a DateTime object
+//     const scheduledDateTime = new Date(`${scheduledDate}T${scheduledTime}`);
 
-    console.log({ workshopId, numberOfPeople, fullName, email, phone, scheduledDate, scheduledTime, scheduledDateTime});
+//     console.log({ workshopId, numberOfPeople, fullName, email, phone, scheduledDate, scheduledTime, scheduledDateTime});
 
-        // Step 1: Check if the selected date and time is already booked
-        const existingBooking = await db.booking.findFirst({
-          where: {
-            workshopId: {
-              not: workshopId,
-            },
-            scheduledDate: scheduledDateTime, // Ensure it matches the exact date and time
-          },
-        });
+//         // Step 1: Check if the selected date and time is already booked
+//         const existingBooking = await db.booking.findFirst({
+//           where: {
+//             workshopId: {
+//               not: workshopId,
+//             },
+//             scheduledDate: scheduledDateTime, // Ensure it matches the exact date and time
+//           },
+//         });
     
-        // If there's an existing booking, return an error message
-        if (existingBooking) {
-          return {
-            message: 'The preferred time you selected is fully booked. Please choose another time.',
-          };
-        }
+//         // If there's an existing booking, return an error message
+//         if (existingBooking) {
+//           return {
+//             message: 'The preferred time you selected is fully booked. Please choose another time.',
+//           };
+//         }
     
-        // Step 2: If no conflict, create the booking
-    // await db.booking.create({
-    //   data: {
-    //     workshopId,
-    //     numberOfPeople,
-    //     fullName,
-    //     email,
-    //     phone,
-    //     orderTotal: 0,
-    //     paymentStatus: 'UNPAID', // Initial payment status
+//         // Step 2: If no conflict, create the booking
+//     // await db.booking.create({
+//     //   data: {
+//     //     workshopId,
+//     //     numberOfPeople,
+//     //     fullName,
+//     //     email,
+//     //     phone,
+//     //     orderTotal: 0,
+//     //     paymentStatus: 'UNPAID', // Initial payment status
         
-    //   },
-    // });
+//     //   },
+//     // });
 
-        // Step 3: Return success message
-        // return { message: 'Your booking has been successfully created.' };
+//         // Step 3: Return success message
+//         // return { message: 'Your booking has been successfully created.' };
         
-  } catch (error) {
-    console.error('Error creating booking:', error);
-    throw new Error('Failed to create booking. Please try again later.');
-  }
-  revalidatePath(`/workshop/booking`);
-  redirect('/classes/booking_success');
+//   } catch (error) {
+//     console.error('Error creating booking:', error);
+//     throw new Error('Failed to create booking. Please try again later.');
+//   }
+//   revalidatePath(`/workshop/booking`);
+//   redirect('/classes/booking_success');
 
-}
+// }
 
 
 
