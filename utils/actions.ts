@@ -62,13 +62,12 @@ export const createWorkshopAction = async (
     const workshopName = formData.get('workshopName')?.toString() || '';
     const priceString = formData.get('price')?.toString() || '0';
     const price = parseFloat(priceString);
-    const difficulty = formData.get('difficulty')?.toString() || '';
     const size = formData.get('size')?.toString() || '0';
     const sortString = formData.get('sort')?.toString() || '0';
     const sort = parseInt(sortString);
     const description = formData.get('description')?.toString() || '';
-    const ticketString = formData.get('ticket')?.toString() || '0';
-    const ticket = parseInt(ticketString);
+    const stockString = formData.get('stock')?.toString() || '0';
+    const stock = parseInt(stockString);
     const category = formData.get('category')?.toString() || '0';
 
     const images = formData.getAll('images');
@@ -82,20 +81,20 @@ export const createWorkshopAction = async (
       }
     }
     
-    console.log({ workshopName, price, difficulty, description, imagePaths });
+    console.log({ workshopName, price, description, imagePaths });
 
     
     await db.workshops.create({
       data: { 
-        workshopName: workshopName,
+        productName: workshopName,
         price: price,
-        difficulty: difficulty,
         size:size,
         sort:sort,
-        ticket:ticket,
+        stock:stock,
         description: description,
         image: JSON.stringify(imagePaths), 
         category:category,
+        isActive: true,
       },
     });
 
@@ -113,11 +112,10 @@ export const fetchWorkshops = async () => {
     
     select: {
       id: true,
-      workshopName: true,
-      difficulty: true,
+      productName: true,
       price: true,
       sort: true,
-      ticket: true,
+      stock: true,
       category:true,
     },
     orderBy: {
@@ -132,7 +130,7 @@ export const fetchWorkshops = async () => {
 export const fetchBookings = async () => {
   const bookings = await db.booking.findMany({
     include: {
-      Workshops: {
+      workshop: {
         select: {
           workshopName: true,
         },
@@ -188,8 +186,7 @@ export const fetchClasses = async ({
     
     select: {
       id: true,
-      workshopName: true,
-      difficulty: true,
+      productName: true,
       price: true,
       image: true,
     },
@@ -211,70 +208,70 @@ export const fetchWorkshopDetails = async (id: string) => {
 
 
 
-export const createBookingAction = async (
-  prevState: any,
-  formData: FormData
-): Promise<{ message: string }> => {
+// export const createBookingAction = async (
+//   prevState: any,
+//   formData: FormData
+// ): Promise<{ message: string }> => {
 
 
-  try {
-    const workshopId = formData.get('workshopId')?.toString() || '';
-    const numberOfPeople = parseInt(formData.get('numberOfPeople')?.toString() || '1', 10);
-    const fullName = formData.get('fullName')?.toString() || '';
-    const email = formData.get('email')?.toString() || '';
-    const phone = formData.get('phone')?.toString() || '';
+//   try {
+//     const workshopId = formData.get('workshopId')?.toString() || '';
+//     const numberOfPeople = parseInt(formData.get('numberOfPeople')?.toString() || '1', 10);
+//     const fullName = formData.get('fullName')?.toString() || '';
+//     const email = formData.get('email')?.toString() || '';
+//     const phone = formData.get('phone')?.toString() || '';
 
-    // Get the date and time from the form data
-    const scheduledDate = formData.get("scheduledDate")?.toString() || "";
-    const scheduledTime = formData.get("scheduledTime")?.toString() || "";
+//     // Get the date and time from the form data
+//     const scheduledDate = formData.get("scheduledDate")?.toString() || "";
+//     const scheduledTime = formData.get("scheduledTime")?.toString() || "";
     
-    // Combine date and time into a DateTime object
-    const scheduledDateTime = new Date(`${scheduledDate}T${scheduledTime}`);
+//     // Combine date and time into a DateTime object
+//     const scheduledDateTime = new Date(`${scheduledDate}T${scheduledTime}`);
 
-    console.log({ workshopId, numberOfPeople, fullName, email, phone, scheduledDate, scheduledTime, scheduledDateTime});
+//     console.log({ workshopId, numberOfPeople, fullName, email, phone, scheduledDate, scheduledTime, scheduledDateTime});
 
-        // Step 1: Check if the selected date and time is already booked
-        const existingBooking = await db.booking.findFirst({
-          where: {
-            workshopId: {
-              not: workshopId,
-            },
-            scheduledDate: scheduledDateTime, // Ensure it matches the exact date and time
-          },
-        });
+//         // Step 1: Check if the selected date and time is already booked
+//         const existingBooking = await db.booking.findFirst({
+//           where: {
+//             workshopId: {
+//               not: workshopId,
+//             },
+//             scheduledDate: scheduledDateTime, // Ensure it matches the exact date and time
+//           },
+//         });
     
-        // If there's an existing booking, return an error message
-        if (existingBooking) {
-          return {
-            message: 'The preferred time you selected is fully booked. Please choose another time.',
-          };
-        }
+//         // If there's an existing booking, return an error message
+//         if (existingBooking) {
+//           return {
+//             message: 'The preferred time you selected is fully booked. Please choose another time.',
+//           };
+//         }
     
-        // Step 2: If no conflict, create the booking
-    await db.booking.create({
-      data: {
-        workshopId,
-        numberOfPeople,
-        fullName,
-        email,
-        phone,
-        scheduledDate: scheduledDateTime,
-        orderTotal: 0,
-        paymentStatus: false, // Initial payment status
-      },
-    });
-
-        // Step 3: Return success message
-        // return { message: 'Your booking has been successfully created.' };
+//         // Step 2: If no conflict, create the booking
+//     // await db.booking.create({
+//     //   data: {
+//     //     workshopId,
+//     //     numberOfPeople,
+//     //     fullName,
+//     //     email,
+//     //     phone,
+//     //     orderTotal: 0,
+//     //     paymentStatus: 'UNPAID', // Initial payment status
         
-  } catch (error) {
-    console.error('Error creating booking:', error);
-    throw new Error('Failed to create booking. Please try again later.');
-  }
-  revalidatePath(`/workshop/booking`);
-  redirect('/classes/booking_success');
+//     //   },
+//     // });
 
-}
+//         // Step 3: Return success message
+//         // return { message: 'Your booking has been successfully created.' };
+        
+//   } catch (error) {
+//     console.error('Error creating booking:', error);
+//     throw new Error('Failed to create booking. Please try again later.');
+//   }
+//   revalidatePath(`/workshop/booking`);
+//   redirect('/classes/booking_success');
+
+// }
 
 
 
@@ -288,13 +285,12 @@ export const updateWorkshopAction = async (
     const workshopName = formData.get('workshopName')?.toString() || '';
     const priceString = formData.get('price')?.toString() || '0';
     const price = parseFloat(priceString);
-    const difficulty = formData.get('difficulty')?.toString() || '';
     const size = formData.get('size')?.toString() || '0';
     const sortString = formData.get('sort')?.toString() || '0';
     const sort = parseInt(sortString);
     const description = formData.get('description')?.toString() || '';
-    const ticketString = formData.get('ticket')?.toString() || '0';
-    const ticket = parseInt(ticketString);
+    const stockString = formData.get('stock')?.toString() || '0';
+    const stock = parseInt(stockString);
     const category = formData.get('category')?.toString() || '0';
 
 
@@ -303,12 +299,11 @@ export const updateWorkshopAction = async (
         id: workshopId,
       },
       data: {
-        workshopName: workshopName,
+        productName: workshopName,
         price: price,
-        difficulty: difficulty,
         size:size,
         sort:sort,
-        ticket:ticket,
+        stock:stock,
         category:category,
         description: description,
       },
@@ -406,3 +401,79 @@ export const updateWorkshopImageAction = async (
     return renderError(error);
   }
 };
+
+
+
+export const fetchAllWorkshops = async () => {
+  const now = new Date();
+
+  const workshops = await db.workshop.findMany({
+    where: {
+      isActive: true,
+      sessions: {
+        some: {
+        isActive: true,
+        scheduledDate: {
+          gte: now,
+        },
+      },
+      },
+    },
+
+    select: {
+      id: true,
+      workshopName: true,
+      price: true,
+      difficulty: true,
+      image: true,
+      description: true,
+      size: true,
+      category: true,
+      sort: true,
+
+      sessions: {
+        where: {
+          isActive: true,
+          scheduledDate: {
+            gte: now,
+          },
+        },
+
+        orderBy: {
+          scheduledDate: "asc",
+        },
+
+        select: {
+        id: true,
+        scheduledDate: true,
+        capacity: true,
+        bookedSeats: true,
+        isActive: true,
+
+        venueName: true,
+        addressLine1: true,
+        addressLine2: true,
+        city: true,
+        province: true,
+        postalCode: true,
+        country: true,
+      },
+      },
+    },
+
+    orderBy: {
+      sort: "asc",
+    },
+  });
+
+  // Remove sessions that are already fully booked.
+  return workshops
+    .map((workshop) => ({
+      ...workshop,
+      sessions: workshop.sessions.filter(
+        (session) => session.bookedSeats < session.capacity
+      ),
+    }))
+    .filter((workshop) => workshop.sessions.length > 0);
+};
+

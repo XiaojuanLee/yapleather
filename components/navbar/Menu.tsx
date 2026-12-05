@@ -20,30 +20,22 @@ export default function Menu() {
                 <NavigationMenuItem>
                 <Link href="/" legacyBehavior passHref >
                     <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4" >
-                    Home
+                    All Products
                     </NavigationMenuLink>
                 </Link>
                 </NavigationMenuItem>
-                
-                {/* <NavigationMenuItem>
-                <NavigationMenuTrigger className="bg-[#067627] text-white">Leather Classes</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                    <ul className="grid w-[200px] gap-3 p-4 md:w-[300px] md:grid-cols-1 lg:w-[400px] ">
-                    {navlinks.map((navlinks) => (
-                        <ListItem
-                        key={navlinks.label}
-                        title={navlinks.label}
-                        href={navlinks.href}
-                        >
-                        </ListItem>
-                    ))}
-                    </ul>
-                </NavigationMenuContent>
-                </NavigationMenuItem> */}
+
+                <NavigationMenuItem>
+                <Link href="/workshops" legacyBehavior passHref>
+                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4">
+                    Workshops
+                    </NavigationMenuLink>
+                </Link>
+                </NavigationMenuItem>
 
                 <NavigationMenuItem>
                 <Link href="/contact" legacyBehavior passHref>
-                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none">
+                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4">
                     Contact Us
                     </NavigationMenuLink>
                 </Link>

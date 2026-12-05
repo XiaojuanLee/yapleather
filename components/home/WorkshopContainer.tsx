@@ -3,7 +3,7 @@ import WorkshopsList from './WorkshopsList';
 import EmptyList from './EmptyList';
 import type { WorkshopCardProps } from '@/utils/types';
 
-async function WorkshopsContainer({
+async function WorkshopContainer({
   category,
 }: {
   category?: string;
@@ -23,4 +23,4 @@ async function WorkshopsContainer({
 
   return <WorkshopsList workshops={workshops} />;
 }
-export default WorkshopsContainer;
+export default WorkshopContainer;
