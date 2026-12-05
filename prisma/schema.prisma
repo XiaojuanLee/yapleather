@@ -1,59 +1,222 @@
-datasource db {
-  provider          = "postgresql"
-  url               = env("DATABASE_URL")
-  directUrl         = env("DIRECT_URL")
-}
-
-generator client { 
+generator client {
   provider = "prisma-client-js"
 }
 
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id        String    @id @default(uuid())
+  fullName  String
+  email     String    @unique
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+  orders    Order[]
+}
+
 model ContactUs {
-id  String @id @default(uuid())
-fullName String
-email String
-message String
-createdAt DateTime @default(now())
-}
-
-model Workshop {
-id  String @id @default(uuid())
-workshopName String
-price Int
-difficulty String
-image String
-description String
-createdAt DateTime @default(now())
-updatedAt   DateTime   @updatedAt
-}
-
-model Booking {
   id        String   @id @default(uuid())
-  Workshops  Workshops  @relation(fields: [workshopId], references: [id], onDelete: Cascade)
-  workshopId String
-  orderTotal     Int
-  numberOfPeople    Int
-  fullName String
-  email String
-  phone String
-  scheduledDate   DateTime
-  paymentStatus Boolean @default(false)
+  fullName  String
+  email     String
+  message   String
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 model Workshops {
-id  String @id @default(uuid())
-workshopName String
-price Int
-difficulty String
-image String
-size String @default("")
-sort Int @default(99)
-ticket Int @default(10)
-category String @default("Others")
-description String
-createdAt DateTime @default(now())
-updatedAt   DateTime   @updatedAt
-bookings Booking[]
+  id          String      @id @default(uuid())
+  productName String
+  price       Int
+  image       String
+  description String
+  size        String      @default("")
+  category    String      @default("Others")
+  stock       Int         @default(0)
+  sort        Int         @default(99)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model Workshop {
+  id           String            @id @default(uuid())
+  workshopName String
+  price        Int
+  difficulty   String
+  image        String
+  description  String
+  size         String            @default("")
+  category     String            @default("Others")
+  sort         Int               @default(99)
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  bookings     Booking[]
+  orderItems   OrderItem[]
+  sessions     WorkshopSession[]
+}
+
+model WorkshopSession {
+  id         String @id @default(uuid())
+  workshopId String
+
+  scheduledDate DateTime
+  capacity      Int      @default(10)
+  bookedSeats   Int      @default(0)
+
+  // Individual session location
+  venueName    String  @default("")
+  addressLine1 String  @default("")
+  addressLine2 String?
+  city         String  @default("")
+  province     String  @default("")
+  postalCode   String  @default("")
+  country      String  @default("Canada")
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings   Booking[]
+  orderItems OrderItem[]
+
+  workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+
+  @@index([workshopId])
+  @@index([scheduledDate])
+}
+
+model Order {
+  id          String @id @default(uuid())
+  orderNumber String @unique @default(cuid())
+
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+
+  fullName String
+  email    String
+  phone    String
+
+  // Shipping Address
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  province     String
+  postalCode   String
+  country      String  @default("Canada")
+
+  subtotal    Int
+  taxAmount   Int    @default(0)
+  totalAmount Int
+  currency    String @default("CAD")
+
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  squareOrderId       String? @unique
+  squarePaymentId     String? @unique
+  squarePaymentLinkId String?
+  squarePaymentUrl    String?
+
+  paidAt DateTime?
+
+  items    OrderItem[]
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+model OrderItem {
+  id         String           @id @default(uuid())
+  orderId    String
+  itemType   ItemType
+  productId  String?
+  workshopId String?
+  sessionId  String?
+  itemName   String
+  unitPrice  Int
+  quantity   Int              @default(1)
+  lineTotal  Int
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  order      Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product    Workshops?       @relation(fields: [productId], references: [id])
+  session    WorkshopSession? @relation(fields: [sessionId], references: [id])
+  workshop   Workshop?        @relation(fields: [workshopId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([workshopId])
+  @@index([sessionId])
+}
+
+model Booking {
+  id             String          @id @default(uuid())
+  orderId        String
+  orderItemId    String          @unique
+  workshopId     String
+  sessionId      String
+  customerId     String?
+  fullName       String
+  email          String
+  phone          String
+  numberOfPeople Int             @default(1)
+  orderTotal     Int
+  paymentStatus  PaymentStatus   @default(UNPAID)
+  status         BookingStatus   @default(PENDING)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  customer       Customer?       @relation(fields: [customerId], references: [id])
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  session        WorkshopSession @relation(fields: [sessionId], references: [id])
+  workshop       Workshop        @relation(fields: [workshopId], references: [id])
+
+  @@index([email])
+  @@index([workshopId])
+  @@index([sessionId])
+  @@index([orderId])
+}
+
+model SquareWebhookEvent {
+  id          String    @id
+  eventType   String
+  processed   Boolean   @default(false)
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+enum ItemType {
+  PRODUCT
+  WORKSHOP
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  REFUNDED
 }
