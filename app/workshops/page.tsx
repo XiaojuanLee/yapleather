@@ -2,6 +2,9 @@
 import { fetchAllWorkshops } from "@/utils/actions";
 import BookNowButton from "@/components/booking/BookNowButton";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 function getWorkshopImage(image: string) {
   try {
     const parsed = JSON.parse(image);
