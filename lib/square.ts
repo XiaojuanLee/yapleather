@@ -15,9 +15,22 @@ export async function createSquarePaymentLink(data: {
   const locationId = process.env.SQUARE_LOCATION_ID;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-  if (!accessToken || !locationId || !siteUrl) {
-    throw new Error("Square environment variables are missing.");
-  }
+const missingVariables = [
+  !accessToken && "SQUARE_ACCESS_TOKEN",
+  !locationId && "SQUARE_LOCATION_ID",
+  !siteUrl && "NEXT_PUBLIC_SITE_URL",
+].filter(Boolean);
+
+if (missingVariables.length > 0) {
+  console.error(
+    "Missing Square environment variables:",
+    missingVariables
+  );
+
+  throw new Error(
+    `Missing environment variables: ${missingVariables.join(", ")}`
+  );
+}
 
   const response = await fetch(
     `${SQUARE_BASE_URL}/v2/online-checkout/payment-links`,
