@@ -13,7 +13,7 @@ export async function createSquarePaymentLink(data: {
 }) {
   const accessToken = process.env.SQUARE_ACCESS_TOKEN;
   const locationId = process.env.SQUARE_LOCATION_ID;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const siteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL;
 
 const missingVariables = [
   !accessToken && "SQUARE_ACCESS_TOKEN",
