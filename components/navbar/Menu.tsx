@@ -19,7 +19,7 @@ export default function Menu() {
             <NavigationMenuList >
                 <NavigationMenuItem>
                 <Link href="/" legacyBehavior passHref >
-                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4" >
+                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-lg font-medium leading-none px-4" >
                     All Products
                     </NavigationMenuLink>
                 </Link>
@@ -27,7 +27,7 @@ export default function Menu() {
 
                 <NavigationMenuItem>
                 <Link href="/workshops" legacyBehavior passHref>
-                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4">
+                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-lg font-medium leading-none px-4">
                     Workshops
                     </NavigationMenuLink>
                 </Link>
@@ -35,7 +35,7 @@ export default function Menu() {
 
                 <NavigationMenuItem>
                 <Link href="/contact" legacyBehavior passHref>
-                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-sm font-medium leading-none px-4">
+                    <NavigationMenuLink className="bg-[#067627] hover:text-black text-white text-lg font-medium leading-none px-4">
                     Contact Us
                     </NavigationMenuLink>
                 </Link>

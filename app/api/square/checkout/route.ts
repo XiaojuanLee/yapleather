@@ -198,9 +198,8 @@ export async function POST(request: NextRequest) {
             "Invalid product price."
           );
         }
-
-        const unitPrice = product.price * 100;
-
+        const unitPrice = product.price;
+        
         preparedOrderItems.push({
           itemType: "PRODUCT",
           productId: product.id,
@@ -298,7 +297,7 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        const unitPrice = workshop.price * 100;
+        const unitPrice = workshop.price;
 
         preparedOrderItems.push({
           itemType: "WORKSHOP",

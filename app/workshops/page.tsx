@@ -1,6 +1,7 @@
 
 import { fetchAllWorkshops } from "@/utils/actions";
 import BookNowButton from "@/components/booking/BookNowButton";
+import { formatCurrency } from "@/utils/format";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -96,7 +97,7 @@ export default async function Workshops() {
                       </p>
 
                       <p className="mt-5 text-base font-semibold text-[#9b7048]">
-                        Price: ${workshop.price} CAD
+                        Price: {formatCurrency(workshop.price)}
                       </p>
 
                       <p className="mt-2 text-sm text-gray-500">
