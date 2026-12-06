@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart/CartProvider";
+import { formatCurrency } from "@/utils/format";
 
 type CheckoutForm = {
   fullName: string;
@@ -322,7 +323,7 @@ export default function CheckoutPage() {
 
                 <p className="font-medium">
                   CA$
-                  {(item.price * item.quantity).toFixed(2)}
+                  {formatCurrency(item.price * item.quantity)}
                 </p>
               </div>
             ))}
@@ -331,7 +332,7 @@ export default function CheckoutPage() {
               <span>Subtotal</span>
 
               <span>
-                CA${cartTotal.toFixed(2)}
+                {formatCurrency(cartTotal)}
               </span>
             </div>
 

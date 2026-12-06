@@ -10,14 +10,16 @@ export const formatDate = (date: Date, onlyMonth?: boolean) => {
   return new Intl.DateTimeFormat('en-US', options).format(date);
 };
 
+
 export const formatCurrency = (amount: number | null) => {
-  const value = amount || 0;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
+  const value = amount ?? 0;
+
+  return new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency: "CAD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value / 100);
 };
 
 export function formatQuantity(quantity: number, noun: string): string {

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/components/cart/CartProvider";
+import { formatCurrency } from "@/utils/format";
 
 export default function CartPage() {
   const {
@@ -65,7 +66,8 @@ export default function CartPage() {
                       </h2>
 
                       <p className="mt-2 text-[#9b7048]">
-                        ${item.price.toFixed(2)} CAD / each
+                        
+                        {formatCurrency(item.price)} / each
                       </p>
                     </div>
 
@@ -110,7 +112,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="font-bold sm:text-right">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatCurrency(item.price * item.quantity)}
                   </div>
                 </div>
               ))}
@@ -127,7 +129,7 @@ export default function CartPage() {
                 <span className="font-bold">Subtotal</span>
 
                 <span className="text-xl font-bold text-[#9b7048]">
-                  ${cartTotal.toFixed(2)} CAD
+                  {formatCurrency(cartTotal)}
                 </span>
               </div>
 
